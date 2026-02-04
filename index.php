@@ -149,6 +149,7 @@ function turkce_tarih() {
     </style>
 </head>
 <body>
+    <script src="assets/js/app.js" defer></script>
     <div class="container">
         <h1>🚀 PHP Modüler Sayfa</h1>
         

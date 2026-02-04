@@ -1,7 +1,7 @@
 # ===========================================
 # 🛡️ CodeQL Advanced Security Analysis
 # ===========================================
-# GitHub'ın gelişmiş güvenlik taraması
+# GitHub'ın gelişmiş güvenlik taraması - JavaScript analizi
 
 name: 🛡️ CodeQL Analysis
 
@@ -23,13 +23,6 @@ jobs:
       contents: read
       security-events: write
 
-    strategy:
-      fail-fast: false
-      matrix:
-        # CodeQL desteklediği diller
-        # PHP doğrudan desteklenmiyor, ama embedded JS analiz edilir
-        language: ['javascript']
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,14 +30,10 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: ${{ matrix.language }}
-          # Özel sorgular eklenebilir
-          # queries: security-extended, security-and-quality
-
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
+          languages: javascript
+          queries: security-and-quality
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
         with:
-          category: "/language:${{matrix.language}}"
+          category: "/language:javascript"
