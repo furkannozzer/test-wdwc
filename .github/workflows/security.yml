@@ -52,7 +52,6 @@ jobs:
 
       - name: Run PHPStan
         run: phpstan analyse index.php --level=5 --error-format=github --no-progress
-        continue-on-error: true  # İlk aşamada hata olsa bile devam et
 
   # =========================================
   # 3️⃣ Semgrep - Ek Güvenlik Taraması
@@ -72,4 +71,3 @@ jobs:
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/php
-        continue-on-error: true  # Token olmadan da çalışsın
