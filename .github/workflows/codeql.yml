@@ -1,0 +1,50 @@
+# ===========================================
+# 🛡️ CodeQL Advanced Security Analysis
+# ===========================================
+# GitHub'ın gelişmiş güvenlik taraması
+
+name: 🛡️ CodeQL Analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Her Çarşamba 03:00'te çalışır
+    - cron: '0 3 * * 3'
+
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # CodeQL desteklediği diller
+        # PHP doğrudan desteklenmiyor, ama embedded JS analiz edilir
+        language: ['javascript']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Özel sorgular eklenebilir
+          # queries: security-extended, security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{matrix.language}}"

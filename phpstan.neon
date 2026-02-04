@@ -1,0 +1,26 @@
+# ===========================================
+# 🔍 PHPStan Configuration
+# ===========================================
+# PHP statik analiz yapılandırması
+
+parameters:
+    # Analiz seviyesi (0-9, 9 en katı)
+    # Başlangıç için 5 önerilir
+    level: 5
+
+    # Analiz edilecek dosya/klasörler
+    paths:
+        - index.php
+
+    # Hariç tutulacak klasörler
+    excludePaths:
+        - vendor
+
+    # Ek ayarlar
+    checkMissingIterableValueType: false
+    checkGenericClassInNonGenericObjectType: false
+    reportUnmatchedIgnoredErrors: false
+
+    # Belirli hataları yoksay (gerekirse)
+    ignoreErrors:
+        # - '#Call to an undefined method#'

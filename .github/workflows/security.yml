@@ -1,0 +1,118 @@
+# ===========================================
+# 🔐 Security & Code Quality Pipeline
+# ===========================================
+# Bu workflow her push ve PR'da çalışır
+# Araçlar: GitLeaks, CodeQL, PHPStan
+
+name: 🔐 Security Scan
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Her Pazartesi 09:00'da çalışır (haftalık tarama)
+    - cron: '0 9 * * 1'
+
+jobs:
+  # =========================================
+  # 1️⃣ GitLeaks - Secret Detection
+  # =========================================
+  gitleaks:
+    name: 🔑 GitLeaks - Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Tüm git geçmişini al
+
+      - name: Run GitLeaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}  # Opsiyonel
+
+  # =========================================
+  # 2️⃣ CodeQL - SAST Analysis
+  # =========================================
+  codeql:
+    name: 🛡️ CodeQL - SAST
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript  # PHP için 'javascript' kullanılır (HTML/JS analizi)
+          # Eğer sadece PHP varsa, CodeQL PHP'yi doğrudan desteklemez
+          # Ama proje büyürse ve JS eklenirse hazır olur
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript"
+
+  # =========================================
+  # 3️⃣ PHPStan - PHP Static Analysis
+  # =========================================
+  phpstan:
+    name: 🔍 PHPStan - Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: phpstan
+
+      - name: Create PHPStan config
+        run: |
+          cat > phpstan.neon << 'EOF'
+          parameters:
+            level: 5
+            paths:
+              - .
+            excludePaths:
+              - vendor
+            checkMissingIterableValueType: false
+          EOF
+
+      - name: Run PHPStan
+        run: phpstan analyse --error-format=github
+
+  # =========================================
+  # 4️⃣ Semgrep - Ek Güvenlik Taraması (Bonus)
+  # =========================================
+  semgrep:
+    name: 🔬 Semgrep - Security Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/php
+            p/security-audit
+            p/secrets
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}  # Opsiyonel
