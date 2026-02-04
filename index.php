@@ -6,6 +6,8 @@
 
 session_start();
 
+$api_key = "sk-1234567890abcdef1234567890abcdef";
+
 // Ziyaretçi sayacı (session bazlı)
 if (!isset($_SESSION['ziyaret_sayisi'])) {
     $_SESSION['ziyaret_sayisi'] = 1;
