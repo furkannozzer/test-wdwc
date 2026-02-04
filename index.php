@@ -1,6 +1,7 @@
 <?php
 // ============================================
 // PHP ÖZELLİKLERİ OLAN BASİT MODÜLER SAYFA
+// Test commit - Branch Protection Test
 // ============================================
 
 session_start();
