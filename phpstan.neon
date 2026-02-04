@@ -11,10 +11,12 @@ parameters:
     # Analiz edilecek dosya/klasörler
     paths:
         - index.php
+        - assets
 
-    # Hariç tutulacak klasörler
+    # Hariç tutulacak klasörler (opsiyonel - ? işareti)
     excludePaths:
-        - vendor
+        analyseAndScan:
+            - vendor (?)  # Opsiyonel - yoksa hata vermez
 
     # Ek ayarlar
     checkMissingIterableValueType: false
