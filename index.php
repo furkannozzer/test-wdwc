@@ -6,7 +6,7 @@
 
 session_start();
 
-//api key silindi.
+//api key silindi. 2
 
 // Ziyaretçi sayacı (session bazlı)
 if (!isset($_SESSION['ziyaret_sayisi'])) {
